@@ -1,0 +1,3 @@
+# Runtime dependencies of the InfluxDB MCP service (top level). The installer uses requirements.lock.
+mcp==2.4.0
+pyyaml>=6.0.2

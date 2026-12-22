@@ -1,0 +1,26 @@
+# Building description for InfluxDB MCP (edit via the web interface or import JSON/YAML).
+# All fields are optional. Ids are referenced by measurement metadata (room, system).
+#
+# Example:
+# building:
+#   name: Einfamilienhaus
+#   type: detached house
+#   construction: timber frame, KfW 55
+#   year_built: 2019
+#   heated_area_m2: 160
+#   heating_summary: air-to-water heat pump, underfloor heating, buffer 200 l
+# floors:
+#   - {id: eg, name: Erdgeschoss, level: 0}
+# rooms:
+#   - {id: wohnzimmer, name: Wohnzimmer, floor: eg, area_m2: 35, heating: underfloor, aliases: [Living Room]}
+# systems:
+#   - {id: wp, name: Wärmepumpe, type: heat_pump, manufacturer: X, model: Y, parameters: {nominal_power_kw: 8}}
+#   - {id: hk1, name: Heizkreis Fußboden, type: heating_circuit, rooms: [wohnzimmer]}
+# relations:
+#   - {source: wp, target: hk1, type: supplies}
+version: 1
+building: {}
+floors: []
+rooms: []
+systems: []
+relations: []

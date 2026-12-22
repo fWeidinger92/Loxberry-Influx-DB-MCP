@@ -1,0 +1,25 @@
+# Semantic measurement metadata for InfluxDB MCP (edit via the web interface or import JSON/YAML).
+# mapping_status: confirmed (verified by you) | suspected (automatic/unverified) | unknown
+#
+# Example:
+# series:
+#   - measurement: Wohnzimmer Temperatur
+#     field: Default
+#     display_name: Raumtemperatur Wohnzimmer
+#     room: wohnzimmer
+#     category: heating
+#     semantic_type: room_temperature
+#     unit: °C
+#     data_type: float
+#     recording_mode: periodic
+#     expected_interval: 5m
+#     mapping_status: confirmed
+#   - measurement: Wohnzimmer Stellwert
+#     field: Default
+#     semantic_type: heating_valve_setpoint
+#     unit: '%'
+#     recording_mode: event
+#     relations: [{type: controls_room_of, target: Wohnzimmer Temperatur.Default}]
+#     mapping_status: suspected
+version: 1
+series: []

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Admin CLI wrapper used by the web interface: influxdbmcp-cli <command> < input.json
+HERE="$(cd "$(dirname "$0")" && pwd)"
+FOLDER="$(basename "$HERE")"
+LBHOME="${LBHOMEDIR:-/opt/loxberry}"
+export INFLUXDBMCP_CONFIG_DIR="${INFLUXDBMCP_CONFIG_DIR:-$LBHOME/config/plugins/$FOLDER}"
+export INFLUXDBMCP_STATE_DIR="${INFLUXDBMCP_STATE_DIR:-$LBHOME/data/plugins/$FOLDER/state}"
+export INFLUXDBMCP_LOG_DIR="${INFLUXDBMCP_LOG_DIR:-$LBHOME/log/plugins/$FOLDER}"
+export PYTHONPATH="$HERE"
+export PYTHONDONTWRITEBYTECODE=1
+exec "$HERE/venv/bin/python" -m influxdbmcp "$@"

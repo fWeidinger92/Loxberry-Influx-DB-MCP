@@ -1,0 +1,41 @@
+[project]
+name = "loxberry-influxdbmcp"
+version = "0.1.0"
+description = "Read-only MCP server for InfluxDB 1.x (Stats4Lox) as LoxBerry plugin"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp==2.4.0",
+    "pyyaml>=6.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "tzdata; sys_platform == 'win32'",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["bin"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: requires a real InfluxDB 1.x (set INFLUXDBMCP_IT_URL etc., see tests/README.md)",
+    "loxberry: can only run on a real LoxBerry installation",
+    "shell: requires bash (Linux/WSL) to test installer scripts",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+src = ["bin", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S603", "S607", "S311", "B008", "S608", "S105"]  # S608: all InfluxQL identifiers/literals are quoted via influxql.quote_*
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B", "BLE"]

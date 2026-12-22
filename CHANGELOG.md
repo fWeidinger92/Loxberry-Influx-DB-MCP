@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-22
+
+### Added
+- Read-only MCP server (Streamable HTTP, MCP Python SDK 2.4.0) bound to 127.0.0.1, published through Apache at
+  `/plugins/influxdbmcp/mcp`.
+- 19 MCP tools: schema exploration (`list_measurements`, `describe_measurement`, `get_database_schema`,
+  `list_field_keys`, `list_tag_keys`, `list_tag_values`, `get_data_availability`), values and analytics
+  (`get_latest_values`, `get_time_series`, `get_statistics`, `get_aggregated_values`, `get_state_durations`,
+  `compare_periods`, `query_influxql`) and semantics (`get_house_context`, `get_room_context`,
+  `get_measurement_description`, `get_measurements_by_category`, `get_related_measurements`).
+- MCP resources (building, rooms, catalog, semantic types, guide) and 7 analysis prompts.
+- Time-weighted means (sample-and-hold or linear), state durations, gap detection and period comparison.
+- InfluxQL validator (single read-only statement, no comments, no cross-database access, measurement allow/deny).
+- Runtime verification that the InfluxDB user has neither admin nor write privileges.
+- Bearer-token authentication with hashed token storage and live revocation; HTTPS enforcement; Host/Origin
+  validation against DNS rebinding.
+- Semantic measurement metadata and building description in YAML with JSON/YAML import/export and rule-based
+  mapping suggestions (stored as `suspected`, never `confirmed`).
+- LoxBerry web interface (German/English): dashboard, database, MCP & access, measurements, building, diagnostics.
+- LoxBerry lifecycle scripts: isolated venv with hash-pinned wheels, dedicated system account, hardened systemd
+  unit, Apache reverse proxy with automatic rollback, configuration preserved across upgrades, clean uninstall.
+- Unit, integration (real InfluxDB 1.12.4 + Apache 2.4), installer lifecycle and UI tests.

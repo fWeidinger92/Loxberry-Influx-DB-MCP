@@ -1,0 +1,66 @@
+/* InfluxDB MCP plugin styles - scoped to .imcp, works inside the LoxBerry (jQuery Mobile) layout. */
+.imcp { font-size: 14px; line-height: 1.45; max-width: 1400px; margin: 0 auto; }
+.imcp *, .imcp-modal * { box-sizing: border-box; }
+.imcp-intro { color: #444; margin: 0.4em 0 1em; }
+.imcp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.imcp-card { background: #fff; border: 1px solid #d8dde3; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.imcp-card h3 { margin: 0 0 10px; font-size: 1.1em; color: #1b3e6e; }
+.imcp-kv { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed #eceff3; }
+.imcp-kv:last-child { border-bottom: 0; }
+.imcp-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; }
+.imcp-field { display: flex; flex-direction: column; gap: 3px; }
+.imcp-label { font-weight: 600; font-size: .92em; color: #333; }
+.imcp-hint { color: #666; font-size: .85em; }
+.imcp input[type=text], .imcp input[type=number], .imcp input[type=password], .imcp select, .imcp textarea,
+.imcp-modal input[type=text], .imcp-modal input[type=number], .imcp-modal select, .imcp-modal textarea {
+  width: 100%; padding: 6px 8px; border: 1px solid #b9c1cb; border-radius: 5px; font: inherit; background: #fff; color: #222;
+}
+.imcp textarea, .imcp-modal textarea { resize: vertical; font-family: monospace; }
+.imcp input[type=checkbox], .imcp-modal input[type=checkbox] { width: 20px; height: 20px; }
+.imcp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.imcp-actions > input[type=text], .imcp-actions > input[type=password], .imcp-actions > select { width: auto; min-width: 180px; }
+.imcp-btn { padding: 7px 14px; border: 1px solid #8fa3b8; border-radius: 5px; background: #f3f6f9; color: #1b3e6e; cursor: pointer; font: inherit; }
+.imcp-btn:hover { background: #e3eaf2; }
+.imcp-btn:disabled { opacity: .55; cursor: wait; }
+.imcp-btn-primary { background: #1b3e6e; color: #fff; border-color: #1b3e6e; }
+.imcp-btn-primary:hover { background: #2a558f; }
+.imcp-btn-danger { color: #a4161a; border-color: #d39a9c; }
+.imcp-btn-small { padding: 3px 8px; font-size: .85em; }
+.imcp-busy::after { content: ' \2026'; }
+.imcp-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .85em; font-weight: 600; }
+.imcp-badge-ok { background: #e0f3e2; color: #1e6b2a; }
+.imcp-badge-warn { background: #fff2d6; color: #8a5a00; }
+.imcp-badge-fail { background: #fbe3e4; color: #a4161a; }
+.imcp-badge-neutral { background: #eceff3; color: #444; }
+.imcp-msg { position: relative; padding: 10px 36px 10px 12px; border-radius: 6px; margin: 8px 0; border: 1px solid; }
+.imcp-msg-ok { background: #eaf7ec; border-color: #a7d8ae; }
+.imcp-msg-info { background: #eef4fb; border-color: #b4cbe5; }
+.imcp-msg-warn { background: #fff7e3; border-color: #f0d18a; }
+.imcp-msg-error { background: #fdecec; border-color: #eba4a6; color: #7d1114; }
+.imcp-msg-close { position: absolute; top: 4px; right: 6px; border: 0; background: transparent; font-size: 18px; cursor: pointer; }
+.imcp-error { color: #a4161a; white-space: pre-wrap; }
+.imcp-warn { color: #8a5a00; }
+.imcp-code { display: flex; gap: 8px; align-items: flex-start; }
+.imcp-code pre { flex: 1; margin: 0; padding: 8px; background: #f5f7f9; border: 1px solid #e0e4e9; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-size: .88em; }
+.imcp-scroll { overflow-x: auto; }
+.imcp-table { width: 100%; border-collapse: collapse; font-size: .9em; }
+.imcp-table th, .imcp-table td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
+.imcp-table th { background: #f3f6f9; position: sticky; top: 0; }
+.imcp-table tr.imcp-unmapped { background: #fff8ec; }
+.imcp-edit-table input { min-width: 90px; }
+.imcp-nowrap { white-space: nowrap; }
+.imcp-checks { list-style: none; padding: 0; margin: 0; }
+.imcp-checks li { padding: 6px 0; border-bottom: 1px solid #eef0f3; word-break: break-word; }
+.imcp-check-ok .imcp-check-icon { color: #1e6b2a; }
+.imcp-check-fail .imcp-check-icon { color: #a4161a; }
+.imcp-check-unknown .imcp-check-icon { color: #8a5a00; }
+.imcp-log { max-height: 480px; overflow: auto; background: #1e1f22; color: #d7dae0; padding: 10px; border-radius: 6px; font-size: .8em; white-space: pre-wrap; word-break: break-all; }
+.imcp-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 2000; display: flex; align-items: flex-start; justify-content: center; padding: 30px 10px; overflow-y: auto; }
+.imcp-modal { background: #fff; border-radius: 8px; width: 100%; max-width: 900px; padding: 14px 16px; font-size: 14px; }
+.imcp-modal-head { display: flex; justify-content: space-between; align-items: center; }
+.imcp-modal-head h3 { margin: 0; }
+.imcp-modal-body { max-height: 70vh; overflow-y: auto; padding: 8px 0; }
+@media (max-width: 640px) {
+  .imcp-grid, .imcp-form { grid-template-columns: 1fr; }
+  .imcp-actions > input[type=text], .imcp-actions > select { width: 100%; }
+}

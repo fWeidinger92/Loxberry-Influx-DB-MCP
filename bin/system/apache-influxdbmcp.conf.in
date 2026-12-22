@@ -1,0 +1,19 @@
+# Installed by the LoxBerry plugin "InfluxDB MCP" (@FOLDER@). Removed on uninstall.
+# Reverse proxy for the MCP endpoint. The backend listens on 127.0.0.1 only and enforces
+# bearer-token authentication, Host/Origin validation and (by default) HTTPS.
+<IfModule mod_proxy_http.c>
+  <Location "/plugins/@FOLDER@/mcp">
+    ProxyPass "http://127.0.0.1:@PORT@/mcp" timeout=180 retry=0
+    ProxyPassReverse "http://127.0.0.1:@PORT@/mcp"
+    ProxyPreserveHost On
+    <IfModule mod_headers.c>
+      # Tell the backend whether the client connection used HTTPS (client supplied values are overwritten).
+      RequestHeader unset X-InfluxDBMCP-Scheme
+      RequestHeader set X-InfluxDBMCP-Scheme "https" "expr=%{HTTPS} == 'on'"
+      RequestHeader set X-InfluxDBMCP-Scheme "http" "expr=%{HTTPS} != 'on'"
+      Header always set X-Content-Type-Options "nosniff"
+      Header always set Cache-Control "no-store"
+    </IfModule>
+    Require all granted
+  </Location>
+</IfModule>

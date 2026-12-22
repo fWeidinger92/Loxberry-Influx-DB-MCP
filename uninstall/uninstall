@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Runs as root when the plugin is uninstalled (before LoxBerry deletes the plugin folders).
+# Removes only what this plugin created. InfluxDB, Stats4Lox, Grafana and their data are not touched.
+LBHOME="${5:-${LBHOMEDIR:-/opt/loxberry}}"
+FOLDER="${3:-influxdbmcp}"
+COMMON="$LBHOME/bin/plugins/$FOLDER/system/common.sh"
+if [ -f "$COMMON" ]; then
+  . "$COMMON"
+  imcp_init "$@"
+  imcp_remove_system_integration
+else
+  # Minimal fallback if the plugin files are already gone.
+  systemctl disable --now influxdbmcp.service >/dev/null 2>&1
+  rm -f /etc/systemd/system/influxdbmcp.service
+  rm -rf /etc/systemd/system/influxdbmcp.service.d
+  systemctl daemon-reload
+  a2disconf -q influxdbmcp >/dev/null 2>&1
+  rm -f /etc/apache2/conf-available/influxdbmcp.conf
+  apache2ctl configtest >/dev/null 2>&1 && systemctl reload apache2
+  id -u influxdbmcp >/dev/null 2>&1 && userdel influxdbmcp
+fi
+echo "<OK> InfluxDB MCP removed. No InfluxDB data was deleted."
+exit 0

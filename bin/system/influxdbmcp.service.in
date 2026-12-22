@@ -1,0 +1,63 @@
+[Unit]
+Description=LoxBerry InfluxDB MCP - read-only MCP server for InfluxDB
+Documentation=https://github.com/fWeidinger92/Loxberry-Influx-DB-MCP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+Environment=LBHOMEDIR=@LBHOMEDIR@
+Environment=INFLUXDBMCP_CONFIG_DIR=@CONFIG_DIR@
+Environment=INFLUXDBMCP_STATE_DIR=@STATE_DIR@
+Environment=INFLUXDBMCP_LOG_DIR=@LOG_DIR@
+Environment=SERVICE_USER=@SERVICE_USER@
+Environment=PYTHONPATH=@BIN_DIR@
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=@BIN_DIR@
+# '+' runs the permission repair with full privileges (LoxBerry may reset ownership of plugin folders).
+ExecStartPre=+@BIN_DIR@/fix-permissions.sh
+ExecStart=@BIN_DIR@/venv/bin/python -m influxdbmcp serve
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=15
+UMask=0022
+
+# --- Hardening
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @mount @debug @cpu-emulation @obsolete
+# AF_NETLINK: interface enumeration for the Host header allow-list
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+# Hide all other LoxBerry configuration (e.g. Miniserver credentials) and data from the service.
+TemporaryFileSystem=@LBHOMEDIR@/config:ro @LBHOMEDIR@/data:ro @LBHOMEDIR@/log:ro
+BindReadOnlyPaths=@CONFIG_DIR@
+BindPaths=@STATE_DIR@ @LOG_DIR@
+MemoryMax=300M
+TasksMax=64
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target
