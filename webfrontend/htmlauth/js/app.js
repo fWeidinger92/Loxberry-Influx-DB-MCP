@@ -282,6 +282,7 @@
         password: h('input', { type: 'password', autocomplete: 'new-password', placeholder: res.password_set ? '\u2022\u2022\u2022\u2022\u2022\u2022' : '' }),
         clear: checkbox(false),
         verify_tls: checkbox(s.verify_tls),
+        hostname_check: select([['auto', t('DB.HOSTCHECK_AUTO')], ['on', t('DB.HOSTCHECK_ON')], ['off', t('DB.HOSTCHECK_OFF')]], s.tls_hostname_check || 'auto'),
         timeout_seconds: numInput(s.timeout_seconds, { min: 1, max: 300 }),
         max_rows: numInput(s.max_rows, { min: 10 }),
         max_raw_points: numInput(s.max_raw_points, { min: 1000 }),
@@ -299,6 +300,7 @@
           settings: { influx: {
             scheme: f.scheme.value, host: f.host.value.trim(), port: Number(f.port.value),
             database: f.database.value.trim(), username: f.username.value.trim(), verify_tls: f.verify_tls.checked,
+            tls_hostname_check: f.hostname_check.value,
             timeout_seconds: Number(f.timeout_seconds.value), max_rows: Number(f.max_rows.value),
             max_raw_points: Number(f.max_raw_points.value), max_concurrent_queries: Number(f.max_concurrent_queries.value),
             allowed_measurements: lines(f.allowed.value), denied_measurements: lines(f.denied.value),
@@ -312,6 +314,10 @@
       var caStatus = h('span');
       function showCa(file) { clear(caStatus).appendChild(document.createTextNode(file ? t('DB.CA_CUSTOM') + file : t('DB.CA_NONE'))); }
       showCa(s.ca_file);
+      function caUploaded(r) {
+        showCa('ca.crt');
+        if (r.pinned) { message(t('DB.CA_PINNED'), 'info'); }
+      }
 
       var conn = card(t('NAV.DATABASE'));
       conn.body.appendChild(h('div', { class: 'imcp-form' },
@@ -323,17 +329,17 @@
 
       var tls = card('TLS');
       tls.body.appendChild(h('div', { class: 'imcp-form' }, field(t('DB.VERIFY_TLS'), f.verify_tls),
-        field(t('DB.CA'), caStatus)));
+        field(t('DB.CA'), caStatus), field(t('DB.HOSTCHECK'), f.hostname_check, t('DB.HOSTCHECK_HINT'))));
       tls.body.appendChild(tlsWarn);
       tls.body.appendChild(h('div', { class: 'imcp-actions' },
         btn(t('DB.CA_UPLOAD'), function (e) {
           var b = e.target;
           pickFile('.pem,.crt,.cer').then(function (file) {
-            run(b, api('ca_upload', { pem: file.text }), t('COMMON.SAVED')).then(function () { showCa('ca.crt'); });
+            run(b, api('ca_upload', { pem: file.text }), t('COMMON.SAVED')).then(caUploaded);
           });
         }),
         btn(t('DB.CA_STATS4LOX'), function (e) {
-          run(e.target, api('ca_upload', { from_stats4lox: true }), t('COMMON.SAVED')).then(function () { showCa('ca.crt'); });
+          run(e.target, api('ca_upload', { from_stats4lox: true }), t('COMMON.SAVED')).then(caUploaded);
         }),
         btn(t('DB.CA_REMOVE'), function (e) {
           run(e.target, api('ca_remove'), t('COMMON.SAVED')).then(function () { showCa(''); });
@@ -802,7 +808,7 @@
       }),
       btn(t('DIAG.TLS'), function (e) {
         run(e.target, api('check_tls')).then(function (r) {
-          var checks = [{ check: 'TLS', ok: r.tls ? r.ok : false, detail: r.error || r.warning || (r.protocol ? r.protocol + ', verified' : '') }];
+          var checks = [{ check: 'TLS', ok: r.tls ? r.ok : false, detail: r.error || r.warning || (r.protocol ? r.protocol + ', verified' + (r.note ? ' - ' + r.note : '') : '') }];
           if (r.certificate) {
             var c = r.certificate;
             checks.push({ check: 'certificate', ok: !c.expired, detail: 'CN=' + c.subject_cn + ', SAN=' + (c.subject_alt_names || []).join(' ') +

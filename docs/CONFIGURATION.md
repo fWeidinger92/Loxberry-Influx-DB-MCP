@@ -30,6 +30,7 @@ Dienstprotokoll: `/opt/loxberry/log/plugins/influxdbmcp/service.log` (rotiert, S
 | Benutzer / Passwort | `mcp_readonly` | nur READ-Recht; das Passwort wird nie an Clients oder die Weboberfläche zurückgegeben |
 | Zertifikat prüfen | an | Abschalten nur zu Testzwecken (Warnung in UI und Log) |
 | CA-Zertifikat | System | *Stats4Lox-Zertifikat verwenden* übernimmt `config/plugins/stats4lox/influxdb/influxdb-selfsigned.crt`; Upload eigener PEM-Dateien möglich (private Schlüssel werden abgewiesen). Ist eine CA gesetzt, wird **nur** ihr vertraut |
+| Hostnamenprüfung | automatisch | `auto`: Hostname wird geprüft – außer das CA-Zertifikat ist ein einzelnes selbstsigniertes Zertifikat **ohne** CN/SAN (so erzeugt es Stats4Lox). Dann wird genau dieses Zertifikat gepinnt; die Kettenprüfung bleibt aktiv, nur der (unmögliche) Namensvergleich entfällt. `on`: immer prüfen. `off`: nur zusammen mit CA-Zertifikat erlaubt |
 | Abfrage-Timeout | 30 s | client-seitig; siehe [SECURITY.md](SECURITY.md#ressourcenlimits) |
 | Maximale Ergebniszeilen | 10 000 | darüber wird abgeschnitten (`truncated: true` + Hinweis) |
 | Maximale Rohpunkte | 200 000 | für zeitgewichtete Auswertungen |

@@ -69,6 +69,44 @@ class QueryResult:
         return self.series[0] if self.series else None
 
 
+def pinned_certificate_without_names(ca_path: Path) -> bool:
+    """True if the CA file is exactly one self-signed certificate that names no host (no CN, no SAN).
+
+    Stats4Lox creates such a certificate (subject only C/ST/L/O). Hostname verification can never
+    succeed for it, but trusting exactly this certificate is equivalent to certificate pinning:
+    only a server holding its private key passes the chain verification.
+    """
+    from cryptography import x509
+    from cryptography.x509.oid import ExtensionOID, NameOID
+
+    try:
+        certs = x509.load_pem_x509_certificates(ca_path.read_bytes())
+    except (OSError, ValueError):
+        return False
+    if len(certs) != 1:
+        return False
+    cert = certs[0]
+    if cert.issuer != cert.subject or cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME):
+        return False
+    try:
+        cert.extensions.get_extension_for_oid(ExtensionOID.SUBJECT_ALTERNATIVE_NAME)
+        return False
+    except x509.ExtensionNotFound:
+        return True
+
+
+def hostname_check_enabled(settings: InfluxSettings, ca_path: Path | None) -> bool:
+    mode = settings.tls_hostname_check
+    if mode == "on":
+        return True
+    if mode == "off":
+        if ca_path is None:
+            raise InfluxConnectionError("Hostname verification may only be disabled together with a pinned CA "
+                                        "certificate (database settings > CA certificate).")
+        return False
+    return not (ca_path is not None and ca_path.is_file() and pinned_certificate_without_names(ca_path))
+
+
 def build_ssl_context(settings: InfluxSettings, ca_path: Path | None) -> ssl.SSLContext | bool:
     if settings.scheme != "https":
         return True
@@ -77,18 +115,25 @@ def build_ssl_context(settings: InfluxSettings, ca_path: Path | None) -> ssl.SSL
     if ca_path is not None:
         if not ca_path.is_file():
             raise InfluxConnectionError(f"CA certificate file not found: {ca_path}")
-        return ssl.create_default_context(cafile=str(ca_path))
+        ctx = ssl.create_default_context(cafile=str(ca_path))
+        if not hostname_check_enabled(settings, ca_path):
+            # Chain verification against the single pinned certificate stays active (CERT_REQUIRED).
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_REQUIRED
+        return ctx
     return ssl.create_default_context()
 
 
 def _describe_transport_error(exc: Exception) -> str:
     text = str(exc) or exc.__class__.__name__
     cause = exc.__cause__ or exc.__context__
-    chain = f"{text} {cause!s}" if cause else text
+    chain = f"{text} {cause!s}" if cause and str(cause) not in text else text
     if "CERTIFICATE_VERIFY_FAILED" in chain or "certificate verify failed" in chain:
         if "Hostname mismatch" in chain or "doesn't match" in chain or "IP address mismatch" in chain:
-            return ("TLS certificate does not match the configured host name. Use the host name contained "
-                    "in the certificate (see Diagnostics > TLS check). Details: " + chain[:300])
+            return ("TLS certificate does not match the configured host name. Use a host name contained in the "
+                    "certificate (see Diagnostics > TLS check). If the certificate contains no host name at all "
+                    "(e.g. the Stats4Lox certificate), upload it as CA certificate: it is then pinned and the "
+                    "host name check is skipped automatically. Details: " + chain[:300])
         return ("TLS certificate verification failed. Configure the CA certificate (e.g. the Stats4Lox "
                 "self-signed certificate) in the database settings. Details: " + chain[:300])
     if "WRONG_VERSION_NUMBER" in chain or "wrong version number" in chain:
@@ -137,6 +182,13 @@ class InfluxClient:
             raise InfluxTimeoutError("Timeout while connecting to InfluxDB") from exc
         except httpx2.TransportError as exc:
             raise InfluxConnectionError(_describe_transport_error(exc)) from exc
+        if resp.status_code in (401, 403):
+            if not self._password:
+                raise InfluxAuthError("InfluxDB requires a login (also for /ping), but no password is configured. "
+                                      "Enter the password of the read-only user in the database settings.")
+            raise InfluxAuthError(
+                f"InfluxDB rejected the login of user '{self.settings.username}' (HTTP {resp.status_code}). Check user "
+                "name and password and make sure the user exists (CREATE USER ... / GRANT READ ON ... TO ...).")
         if resp.status_code not in (200, 204):
             raise InfluxConnectionError(f"Unexpected response from /ping: HTTP {resp.status_code}")
         return {
@@ -185,7 +237,9 @@ class InfluxClient:
                 with anyio.fail_after(self.settings.timeout_seconds):
                     async with self._client.stream("GET", "/query", params=params) as resp:
                         if resp.status_code == 401:
-                            raise InfluxAuthError("InfluxDB authentication failed (check user name and password)")
+                            raise InfluxAuthError(
+                                f"InfluxDB rejected the login of user '{self.settings.username}' (HTTP 401). Check "
+                                "user name and password.")
                         if resp.status_code == 403:
                             raise InfluxAuthError("InfluxDB denied access (insufficient privileges)")
                         if resp.status_code >= 400:

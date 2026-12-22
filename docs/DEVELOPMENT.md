@@ -81,9 +81,27 @@ python tools/check_wheels.py
 pytest && bash tests/shell/test_lifecycle.sh
 ```
 
-## Release
+## Release und LoxBerry-Auto-Update
 
-1. Version in `plugin.cfg`, `pyproject.toml`, `bin/influxdbmcp/__init__.py` erhöhen; `CHANGELOG.md` ergänzen.
-2. `python tools/gen_prompt_docs.py`, alle Tests, `python tools/build_plugin.py`.
-3. ZIP als GitHub-Release veröffentlichen und `release.cfg` (VERSION, ARCHIVEURL) aktualisieren. Automatische
-   Updates sind in `plugin.cfg` vorerst deaktiviert (`AUTOMATIC_UPDATES=false`).
+LoxBerry lädt regelmäßig `release.cfg` bzw. `prerelease.cfg` (URLs aus `plugin.cfg`, `[AUTOUPDATE]`) **ohne
+Anmeldung** herunter, vergleicht `VERSION` mit der installierten Version und installiert bei neuerer Version das ZIP
+aus `ARCHIVEURL` – je nach Einstellung der Nutzerin bzw. des Nutzers in der Plugin-Verwaltung (Aus / Benachrichtigen /
+Release / Prerelease). Voraussetzung: Das Repository ist **öffentlich** (oder die Dateien liegen auf einem anderen
+öffentlich erreichbaren Server).
+
+Ablauf:
+
+1. `python tools/release.py bump 0.2.0` – setzt die Version in `plugin.cfg`, `pyproject.toml`,
+   `bin/influxdbmcp/__init__.py` und legt einen CHANGELOG-Abschnitt an. CHANGELOG ausfüllen.
+2. Commit und Push, CI (`.github/workflows/ci.yml`) muss grün sein.
+3. `git tag v0.2.0 && git push origin v0.2.0` (Vorabversion: `v0.2.0-beta.1`).
+4. Der Workflow `.github/workflows/release.yml` prüft, dass Tag und `plugin.cfg` übereinstimmen, führt Lint und Tests
+   aus, baut das ZIP, erstellt das GitHub-Release (Notizen aus CHANGELOG, ZIP + SHA-256) und aktualisiert **danach**
+   `release.cfg` und `prerelease.cfg` (bei Vorabversionen nur `prerelease.cfg`) auf dem Hauptbranch. Erst dieser
+   letzte Schritt macht die Version für LoxBerry sichtbar.
+
+Manuell ohne GitHub Actions: `python tools/build_plugin.py`, Release mit dem ZIP anlegen, dann
+`python tools/release.py cfg 0.2.0` und `release.cfg`/`prerelease.cfg` committen.
+
+Zurückziehen einer fehlerhaften Version: `release.cfg` auf die vorherige Version zurücksetzen verhindert weitere
+Auto-Updates; bereits aktualisierte Installationen benötigen eine neue, höhere Version.

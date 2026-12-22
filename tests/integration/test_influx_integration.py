@@ -89,8 +89,17 @@ async def test_tls_hostname_mismatch():
 
 async def test_wrong_password():
     async with client_for(make_settings(), password="wrong") as c:
-        with pytest.raises(InfluxAuthError):
+        with pytest.raises(InfluxAuthError, match="rejected the login"):
             await c.query("SHOW MEASUREMENTS")
+        # Stats4Lox enables ping-auth-enabled: /ping needs a valid login as well
+        with pytest.raises(InfluxAuthError, match="rejected the login of user 'mcp_readonly'"):
+            await c.ping()
+
+
+async def test_missing_password_on_ping():
+    async with client_for(make_settings(), password="") as c:
+        with pytest.raises(InfluxAuthError, match="no password is configured"):
+            await c.ping()
 
 
 async def test_plain_http_against_https_port_fails():

@@ -62,7 +62,7 @@ Siehe [CONFIGURATION.md](CONFIGURATION.md). Kurz: *Datenbank* → Passwort, Zert
 
 ## Update
 
-Ein Update erfolgt wie die Installation (neues ZIP). LoxBerry löscht dabei die Plugin-Ordner; `preupgrade.sh`
+**Automatisch über LoxBerry:** *System → Plugin-Verwaltung* → bei *InfluxDB MCP*  LoxBerry löscht dabei die Plugin-Ordner; `preupgrade.sh`
 sichert deshalb vorher `config/plugins/influxdbmcp` (Einstellungen, Passwort, Token-Hashes, CA-Zertifikat,
 `building.yaml`, `measurements.yaml`) und den Laufzeitstatus, `postinstall.sh` stellt sie wieder her. Das venv wird
 neu aufgebaut. Der Dienst wird vor dem Update gestoppt und danach neu gestartet.

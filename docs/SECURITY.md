@@ -36,7 +36,9 @@ schreiben, auch wenn der Benutzer Schreibrechte hätte (getestet: 204 ohne Daten
   Einträge) → sonst `421`; ein vorhandener `Origin`-Header muss explizit erlaubt sein → sonst `403`.
 - Der Dienst bindet nur an `127.0.0.1`. Keine Token-Weitergabe an InfluxDB (eigene Zugangsdaten).
 - InfluxDB-Verbindung: HTTPS mit Zertifikatsprüfung (Hostname + Kette). Bei gesetzter CA wird ausschließlich dieser
-  CA vertraut. Keine Proxy-Umgebungsvariablen (`trust_env=False`), keine Redirects. Der Dienst verbindet sich nur
+  CA vertraut. Das Stats4Lox-Zertifikat enthält keinen Hostnamen (Subject nur `C/ST/L/O`); in diesem Fall wird es gepinnt:
+  Nur ein Server mit genau diesem Zertifikat und dem zugehörigen privaten Schlüssel wird akzeptiert (getestet: ein
+  Zertifikat mit identischem Subject, aber anderem Schlüssel wird abgewiesen). Der Hostnamenvergleich entfällt nur dann. Keine Proxy-Umgebungsvariablen (`trust_env=False`), keine Redirects. Der Dienst verbindet sich nur
   mit dem konfigurierten Host – Clients können keine Ziele angeben.
 
 ## Ressourcenlimits

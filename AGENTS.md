@@ -41,7 +41,9 @@ Integration and installer tests: see `docs/DEVELOPMENT.md`.
 - Keep the web UI free of `innerHTML` with dynamic data; build DOM nodes with text.
 - PHP must forward JSON unchanged (decoding/re-encoding turns `{}` into `[]`).
 - Shell scripts must keep LF line endings (`.gitattributes`); the build normalises them too.
-- Keep versions in `plugin.cfg`, `pyproject.toml` and `bin/influxdbmcp/__init__.py` identical; update CHANGELOG.md.
+- Keep versions in `plugin.cfg`, `pyproject.toml` and `bin/influxdbmcp/__init__.py` identical (`python tools/release.py bump X.Y.Z`);
+  update CHANGELOG.md. Releases are made only by pushing a `vX.Y.Z` tag (see docs/DEVELOPMENT.md); never edit
+  `release.cfg`/`prerelease.cfg` to point at a release that does not exist yet.
 - Dependency changes: edit `bin/requirements.in`, regenerate `bin/requirements.lock` with
   `uv pip compile bin/requirements.in --universal --python-version 3.11 --generate-hashes`, run `tools/check_wheels.py`.
 - Mark tests that need a real LoxBerry with `@pytest.mark.loxberry`; never use real building data in tests.

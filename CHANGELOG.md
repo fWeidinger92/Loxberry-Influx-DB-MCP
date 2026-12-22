@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-22
+
+### Added
+- LoxBerry plugin auto-update: `AUTOMATIC_UPDATES=true`, `release.cfg`/`prerelease.cfg` are published by the
+  GitHub release workflow (tag `vX.Y.Z` = release, `vX.Y.Z-beta.N` = pre-release).
+- GitHub Actions: CI (lint, tests, build) and release workflow; `tools/release.py` for version bumps.
+
+### Fixed
+- Connection test reported "Unexpected response from /ping: HTTP 401". Stats4Lox enables `ping-auth-enabled`, so
+  `/ping` also needs a valid login; a 401 now gives a clear message (no password stored / login rejected).
+  The integration test InfluxDB now uses the same setting.
+
+## [0.1.2] - 2026-12-22
+
+### Fixed
+- Connection to InfluxDB with the Stats4Lox certificate failed with "Hostname mismatch": Stats4Lox creates a
+  self-signed certificate without CN/SAN, so no host name can ever match. Such a certificate is now pinned when
+  it is configured as CA certificate (chain verification stays active, only the impossible host name comparison is
+  skipped). New setting `tls_hostname_check` (`auto`/`on`/`off`) in the database settings.
+- Duplicated text in TLS error messages.
+
 ## [0.1.1] - 2026-12-22
 
 ### Fixed

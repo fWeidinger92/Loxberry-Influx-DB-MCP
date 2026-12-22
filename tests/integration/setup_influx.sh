@@ -45,6 +45,8 @@ bind-address = "127.0.0.1:$((PORT + 2))"
   enabled = true
   bind-address = "0.0.0.0:$PORT"
   auth-enabled = true
+  # like Stats4Lox: /ping also requires authentication
+  ping-auth-enabled = true
   log-enabled = false
   https-enabled = true
   https-certificate = "$WORK/server.crt"

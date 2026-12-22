@@ -329,17 +329,25 @@ def cmd_check_tls(payload: dict[str, Any]) -> dict[str, Any]:
         out.update(ok=False, verified=False, warning="Certificate verification is DISABLED (insecure).")
         return out
     try:
-        from .influx import build_ssl_context
+        from .influx import build_ssl_context, hostname_check_enabled
 
-        vctx = build_ssl_context(s, settings.resolved_ca_file())
+        ca = settings.resolved_ca_file()
+        vctx = build_ssl_context(s, ca)
         assert isinstance(vctx, ssl.SSLContext)
         with socket.create_connection((s.host, s.port), timeout=10) as sock, \
                 vctx.wrap_socket(sock, server_hostname=s.host):
             pass
-        out.update(ok=True, verified=True)
+        pinned = not hostname_check_enabled(s, ca)
+        out.update(ok=True, verified=True, hostname_checked=not pinned)
+        if pinned:
+            out["note"] = ("The certificate contains no host name; it is pinned (only this exact certificate is "
+                           "trusted) and the host name comparison is skipped.")
     except (OSError, InfluxError) as exc:
         hint = ""
-        if names and s.host not in names and s.host != (cn[0].value if cn else None):
+        if not names and not cn:
+            hint = (" The certificate contains no host name (typical for Stats4Lox). Use 'Use Stats4Lox "
+                    "certificate' or upload it as CA certificate; it is then pinned.")
+        elif names and s.host not in names and s.host != (cn[0].value if cn else None):
             hint = f" The certificate is issued for {names or [cn[0].value if cn else '?']}; use one of these as host."
         elif out["certificate"]["self_signed"]:
             hint = " Self-signed certificate: import it as CA certificate."
@@ -365,7 +373,10 @@ def cmd_ca_upload(payload: dict[str, Any]) -> dict[str, Any]:
     settings = load_settings()
     settings.influx.ca_file = "ca.crt"
     save_settings(settings)
-    return {"certificates": [c.subject.rfc4514_string() for c in certs], "ca_file": "ca.crt"}
+    from .influx import pinned_certificate_without_names
+
+    pinned = pinned_certificate_without_names(config_dir() / "ca.crt")
+    return {"certificates": [c.subject.rfc4514_string() for c in certs], "ca_file": "ca.crt", "pinned": pinned}
 
 
 def cmd_ca_remove(_: dict[str, Any]) -> dict[str, Any]:
@@ -648,6 +659,15 @@ def cmd_serve(args: argparse.Namespace) -> int:
         log.warning("No InfluxDB password configured yet")
     if settings.influx.scheme == "https" and not settings.influx.verify_tls:
         log.warning("TLS certificate verification for InfluxDB is DISABLED (insecure)")
+    elif settings.influx.scheme == "https":
+        from .influx import hostname_check_enabled
+
+        ca = settings.resolved_ca_file()
+        try:
+            if not hostname_check_enabled(settings.influx, ca):
+                log.info("InfluxDB TLS: certificate %s is pinned; host name comparison skipped", ca)
+        except InfluxError as exc:
+            log.error("TLS configuration error: %s", exc)
     status = StatusTracker()
     status.flush(force=True)
     app, _service = create_app(settings, status=status)

@@ -1,0 +1,69 @@
+# Builds and publishes a release when a version tag (v1.2.3 or v1.2.3-beta.1) is pushed.
+# Afterwards release.cfg / prerelease.cfg on the default branch are updated, which makes the new
+# version visible to LoxBerry's plugin auto-update. Nothing happens without pushing a tag.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tag matches plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          CFG="$(sed -n 's/^VERSION=//p' plugin.cfg | head -1)"
+          if [ "$TAG" != "$CFG" ]; then
+            echo "::error::Tag v$TAG does not match plugin.cfg VERSION=$CFG"; exit 1
+          fi
+          echo "VERSION=$TAG" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip uv
+          python -m uv pip install --system --require-hashes --only-binary :all: -r bin/requirements.lock
+          python -m uv pip install --system pytest pytest-asyncio ruff
+
+      - name: Lint and test
+        run: |
+          ruff check bin tests tools
+          python -m pytest -q
+          python tools/check_wheels.py
+
+      - name: Build plugin ZIP
+        run: python tools/build_plugin.py
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""
+          case "$VERSION" in *-*) PRE="--prerelease";; esac
+          awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" $PRE --title "InfluxDB MCP $VERSION" --notes-file notes.md \
+            "dist/loxberry-plugin-influxdbmcp-$VERSION.zip" "dist/loxberry-plugin-influxdbmcp-$VERSION.zip.sha256"
+
+      - name: Publish update information for LoxBerry
+        run: |
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          git fetch origin "$DEFAULT_BRANCH"
+          git checkout "$DEFAULT_BRANCH"
+          python tools/release.py cfg "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release.cfg prerelease.cfg
+          git diff --cached --quiet || git commit -m "Release $VERSION: update LoxBerry auto-update files"
+          git push origin "$DEFAULT_BRANCH"

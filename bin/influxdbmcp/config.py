@@ -64,6 +64,9 @@ class InfluxSettings(BaseModel):
     database: str = "stats4lox"
     username: str = "mcp_readonly"
     verify_tls: bool = True
+    # auto: verify the host name unless the CA file is a single self-signed certificate without any host name
+    # (e.g. Stats4Lox); that certificate is then pinned. off: only allowed together with a CA file.
+    tls_hostname_check: Literal["auto", "on", "off"] = "auto"
     ca_file: str = ""  # empty = system trust store; relative paths are resolved in config dir
     timeout_seconds: float = Field(default=30.0, ge=1, le=300)
     max_rows: int = Field(default=10000, ge=10, le=1_000_000)
