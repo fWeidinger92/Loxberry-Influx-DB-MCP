@@ -1,6 +1,6 @@
 # Builds and publishes a release when a version tag (v1.2.3 or v1.2.3-beta.1) is pushed.
-# Afterwards release.cfg / prerelease.cfg on the default branch are updated, which makes the new
-# version visible to LoxBerry's plugin auto-update. Nothing happens without pushing a tag.
+# Afterwards a pull request updating release.cfg / prerelease.cfg is opened (main is protected); merging it makes
+# the new version visible to LoxBerry's plugin auto-update. Nothing happens without pushing a tag.
 name: Release
 
 on:
@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   release:
@@ -56,14 +57,26 @@ jobs:
           gh release create "v$VERSION" $PRE --title "InfluxDB MCP $VERSION" --notes-file notes.md \
             "dist/loxberry-plugin-influxdbmcp-$VERSION.zip" "dist/loxberry-plugin-influxdbmcp-$VERSION.zip.sha256"
 
-      - name: Publish update information for LoxBerry
+      - name: Publish update information for LoxBerry (pull request)
+        # main is protected ("changes must be made through a pull request"): the updated release.cfg /
+        # prerelease.cfg are committed to a branch and proposed as PR. LoxBerry sees the new version
+        # after the PR is merged.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
+          BRANCH="autoupdate/v$VERSION"
           git fetch origin "$DEFAULT_BRANCH"
-          git checkout "$DEFAULT_BRANCH"
+          git checkout -B "$BRANCH" "origin/$DEFAULT_BRANCH"
           python tools/release.py cfg "$VERSION"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add release.cfg prerelease.cfg
-          git diff --cached --quiet || git commit -m "Release $VERSION: update LoxBerry auto-update files"
-          git push origin "$DEFAULT_BRANCH"
+          if git diff --cached --quiet; then echo "release.cfg already up to date"; exit 0; fi
+          git commit -m "Release $VERSION: update LoxBerry auto-update files"
+          git push --force origin "$BRANCH"
+          if ! gh pr create --base "$DEFAULT_BRANCH" --head "$BRANCH" \
+               --title "Release $VERSION: update LoxBerry auto-update files" \
+               --body "Points release.cfg/prerelease.cfg to release v$VERSION. Merge to roll the version out to LoxBerry installations with automatic updates."; then
+            echo "::warning::Could not open the pull request automatically (enable 'Allow GitHub Actions to create and approve pull requests' in Settings > Actions > General). Open it manually: ${{ github.server_url }}/${{ github.repository }}/compare/$DEFAULT_BRANCH...$BRANCH"
+          fi

@@ -96,9 +96,12 @@ Ablauf:
 2. Commit und Push, CI (`.github/workflows/ci.yml`) muss grün sein.
 3. `git tag v0.2.0 && git push origin v0.2.0` (Vorabversion: `v0.2.0-beta.1`).
 4. Der Workflow `.github/workflows/release.yml` prüft, dass Tag und `plugin.cfg` übereinstimmen, führt Lint und Tests
-   aus, baut das ZIP, erstellt das GitHub-Release (Notizen aus CHANGELOG, ZIP + SHA-256) und aktualisiert **danach**
-   `release.cfg` und `prerelease.cfg` (bei Vorabversionen nur `prerelease.cfg`) auf dem Hauptbranch. Erst dieser
-   letzte Schritt macht die Version für LoxBerry sichtbar.
+   aus, baut das ZIP und erstellt das GitHub-Release (Notizen aus CHANGELOG, ZIP + SHA-256). Danach legt er einen
+   Branch `autoupdate/vX.Y.Z` mit aktualisiertem `release.cfg`/`prerelease.cfg` an (bei Vorabversionen nur
+   `prerelease.cfg`) und öffnet einen Pull Request, weil `main` geschützt ist.
+5. **Pull Request mergen.** Erst damit wird die Version für LoxBerry sichtbar. Damit der Workflow den PR selbst
+   öffnen darf: *Settings → Actions → General → „Allow GitHub Actions to create and approve pull requests“*.
+   Sonst steht im Workflow-Log ein Link zum manuellen Öffnen.
 
 Manuell ohne GitHub Actions: `python tools/build_plugin.py`, Release mit dem ZIP anlegen, dann
 `python tools/release.py cfg 0.2.0` und `release.cfg`/`prerelease.cfg` committen.
