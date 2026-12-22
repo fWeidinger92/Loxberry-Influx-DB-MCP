@@ -35,6 +35,7 @@ from .config import (
     save_password,
     save_settings,
 )
+from .config import _lbhome as config_lbhome
 from .influx import InfluxClient, InfluxError
 from .semantic import (
     CATEGORIES,
@@ -76,7 +77,7 @@ def _stdin_json() -> dict[str, Any]:
 
 
 def _lbhome() -> Path:
-    return Path(os.environ.get("LBHOMEDIR", "/opt/loxberry"))
+    return config_lbhome()
 
 
 def _settings_with_overrides(payload: dict[str, Any]) -> tuple[Settings, str]:

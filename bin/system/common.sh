@@ -14,7 +14,7 @@ imcp_init() {
   PNAME="${2:-influxdbmcp}"
   PFOLDER="${3:-influxdbmcp}"
   PVERSION="${4:-}"
-  LBHOME="${5:-${LBHOMEDIR:-/opt/loxberry}}"
+  LBHOME="${5:-${LBHOMEDIR:-$(getent passwd loxberry | cut -d: -f6)}}"
   PROOT="${6:-}"
   PBIN="$LBHOME/bin/plugins/$PFOLDER"
   PCONFIG="$LBHOME/config/plugins/$PFOLDER"

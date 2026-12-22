@@ -90,7 +90,7 @@ check "venv created" "[ -x '$PB/venv/bin/python' ]"
 if [ -z "${IMCP_SKIP_PIP:-}" ]; then
   check "dependencies importable" "PYTHONPATH='$PB' '$PB/venv/bin/python' -c 'import influxdbmcp.server, mcp, yaml'"
   check "initial settings created" "[ -f '$PC/settings.json' ]"
-  check "CLI wrapper works" "LBHOMEDIR='$LB' bash '$PB/influxdbmcp-cli' version | grep -q 0.1.0"
+  check "CLI wrapper derives LoxBerry home from its location" "env -u LBHOMEDIR bash '$PB/influxdbmcp-cli' settings-get </dev/null | grep -q '$PC'"
 fi
 check "unit rendered" "grep -q '^ExecStart=$PB/venv/bin/python -m influxdbmcp serve' '$UNIT'"
 check "unit uses dedicated account" "grep -q '^User=influxdbmcp' '$UNIT'"
@@ -150,7 +150,7 @@ check "disabled service not restarted" "! grep -q 'systemctl restart influxdbmcp
 
 echo "# uninstall"
 : > "$CALLS"
-bash "$LB/data/system/uninstall/influxdbmcp" tmp influxdbmcp influxdbmcp 0.1.1 "$LB" "" > "$T/uninstall.log" 2>&1
+env -u LBHOMEDIR bash "$LB/data/system/uninstall/influxdbmcp" tmp influxdbmcp influxdbmcp 0.1.1 "" "" > "$T/uninstall.log" 2>&1
 check "unit removed" "[ ! -e '$UNIT' ]"
 check "apache conf removed" "[ ! -e '$T/apache/conf-available/influxdbmcp.conf' ] && [ ! -L '$T/apache/conf-enabled/influxdbmcp.conf' ]"
 check "service disabled" "grep -q 'systemctl disable --now influxdbmcp.service' '$CALLS'"

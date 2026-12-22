@@ -66,6 +66,9 @@ def build(out_dir: Path) -> Path:
             data = f.read_bytes()
             if f.suffix.lower() not in BINARY_SUFFIXES:
                 data = data.replace(b"\r\n", b"\n")
+                # LoxBerry's installer warns about hardcoded home paths ("HARDCODED PATH'S").
+                if b"/opt/" + b"loxberry" in data:
+                    raise SystemExit(f"Hardcoded LoxBerry path in {rel} - derive it from LBHOMEDIR instead")
             info = zipfile.ZipInfo(prefix + rel, date_time=(2026, 1, 1, 0, 0, 0))
             mode = 0o755 if rel in EXECUTABLE else 0o644
             info.external_attr = (0o100000 | mode) << 16

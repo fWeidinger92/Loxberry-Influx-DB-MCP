@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs as root when the plugin is uninstalled (before LoxBerry deletes the plugin folders).
 # Removes only what this plugin created. InfluxDB, Stats4Lox, Grafana and their data are not touched.
-LBHOME="${5:-${LBHOMEDIR:-/opt/loxberry}}"
+# Installed as $LBHOMEDIR/data/system/uninstall/<name>; derive the home directory if not passed.
+LBHOME="${5:-${LBHOMEDIR:-$(cd "$(dirname "$0")/../../.." && pwd)}}"
 FOLDER="${3:-influxdbmcp}"
 COMMON="$LBHOME/bin/plugins/$FOLDER/system/common.sh"
 if [ -f "$COMMON" ]; then

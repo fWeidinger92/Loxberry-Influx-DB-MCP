@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+- LoxBerry installer warning "HARDCODED PATH'S": no shipped file contains a literal LoxBerry home path any more.
+  The home directory is taken from the installer arguments, `LBHOMEDIR`, the `loxberry` user's home or the
+  script location. The package build now fails if such a path is found.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added

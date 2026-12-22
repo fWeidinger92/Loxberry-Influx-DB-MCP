@@ -27,7 +27,17 @@ PLUGIN_FOLDER = "influxdbmcp"
 
 
 def _lbhome() -> Path:
-    return Path(os.environ.get("LBHOMEDIR", "/opt/loxberry"))
+    """LoxBerry home: $LBHOMEDIR, else the home directory of the 'loxberry' user (like LoxBerry's SDK),
+    else derived from this file's location (<home>/bin/plugins/<folder>/influxdbmcp/config.py)."""
+    env = os.environ.get("LBHOMEDIR")
+    if env:
+        return Path(env)
+    try:
+        import pwd
+
+        return Path(pwd.getpwnam("loxberry").pw_dir)
+    except (ImportError, KeyError):
+        return Path(__file__).resolve().parents[4]
 
 
 def config_dir() -> Path:
